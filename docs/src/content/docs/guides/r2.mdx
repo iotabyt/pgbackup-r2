@@ -19,13 +19,13 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 <Steps>
 
-1. Click **R2 Object Storage** in the sidebar. If this is your first time, accept the R2 terms.
+1. In the sidebar, open **Storage & databases** and click **R2 Object Storage**. If this is your first time, accept the R2 terms.
 
    <Figure file="r2-1-sidebar.png" alt="The dashboard sidebar with R2 Object Storage highlighted" />
 
 2. Click **Create bucket**. Name it, for example `acme-db-backups`. Leave **Location** on *Automatic* and **Default storage class** on *Standard*, then click **Create bucket**.
 
-   To keep the data in the EU, choose the **European Union (EU)** jurisdiction here. That bucket gets its own endpoint (see below).
+   To keep the data in the EU, choose **Specify jurisdiction** and then **European Union (EU)** here. That bucket gets its own endpoint (see below).
 
    <Figure file="r2-2-create-bucket.png" alt="The Create bucket form, filled in" />
 
@@ -37,9 +37,9 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 <Steps>
 
-1. Back on the R2 overview page, click **Manage API tokens** (under *Account details* → *API Tokens*).
+1. Back on the R2 overview page, click **Manage API Tokens** in the *Account Details* panel.
 
-   <Figure file="r2-3-manage-tokens.png" alt="The R2 overview page, with Manage API tokens circled" />
+   <Figure file="r2-3-manage-tokens.png" alt="The R2 overview page, with Manage API Tokens circled" />
 
 2. Click **Create Account API token**. (A *User API token* works too.)
 
