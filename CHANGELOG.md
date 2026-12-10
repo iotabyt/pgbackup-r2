@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 1.0.0 (2026-12-10)
+## 1.0.0 (not released yet)
 
 1.0. Nothing about how it works changes: it has backed up a production database every night since 19 November, drills pass, and I'm confident putting a 1.0 on it. From here on, the backup format, the `.env` settings and the commands only change in a breaking way with a 2.0.
 
