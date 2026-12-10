@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 1.0.0 (not released yet)
+## 1.0.0 (2026-12-10)
 
 1.0. It has backed up a production database every night since 19 November, drills pass, and now Supabase is tested too, not just "should work". From here on, the backup format, the `.env` settings and the commands only change in a breaking way with a 2.0.
 

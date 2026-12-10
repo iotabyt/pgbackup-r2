@@ -8,12 +8,12 @@ I'll reply within a few days, keep you posted while I fix it, and credit you in 
 
 ## Supported versions
 
-Only the latest release line gets security fixes. Right now that's **0.5.x**. Fixes ship as a new patch release, so upgrading is the fix: re-run the install line and `pgb update`, or `pip install -U pgbackup-r2`.
+Only the latest release line gets security fixes. Right now that's **1.0.x**. Fixes ship as a new patch release, so upgrading is the fix: re-run the install line and `pgb update`, or `pip install -U pgbackup-r2`.
 
 | Version | Supported |
 |---|---|
-| 0.5.x | Yes |
-| 0.4.x and older | No |
+| 1.0.x | Yes |
+| 0.x | No |
 
 ## What counts as security-relevant
 

@@ -82,8 +82,8 @@ Each line starts with ✓ (fine), ✗ (fails `doctor`, exit 1), ⚠ (worth a loo
 
 | Message | What to do |
 |---|---|
-| `The image is 0.3.2, older than pgb 0.5.0` | Run `pgb update` to pull the image that matches. Until then, newer features are skipped: `pgb drill` drills without its preflight check, with a one-line note. |
-| `pgb 0.5.0 is older than the image (…)` | Re-run the install line to update `pgb` itself. |
+| `The image is 0.3.2, older than pgb 1.0.0` | Run `pgb update` to pull the image that matches. Until then, newer features are skipped: `pgb drill` drills without its preflight check, with a one-line note. |
+| `pgb 1.0.0 is older than the image (…)` | Re-run the install line to update `pgb` itself. |
 | `TIERS isn't set and there are no backups directly under …, but found backups in …` | Your backups live in tier folders, but without `TIERS`, `list`, `restore` and `drill` only look at the prefix itself. Set `TIERS` as the fix line shows, quotes included. |
 | `.env: pgbackup-r2 doesn't read .env, and X, Y from it aren't in the environment.` | Without `pgb`, nothing reads `.env` for you. Load it into the shell first: `set -a; source .env; set +a`. |
 | `This bucket has never been drilled.` | Run `pgb drill`. |
