@@ -81,7 +81,11 @@ There are no agents and no dashboards: one container per database, and a folder 
 
 ## Who it isn't for
 
-pgbackup-r2 takes **logical** backups: a snapshot of each run, not point-in-time recovery. If you need to restore to the minute before an accident, or your database is too big to dump and restore in a reasonable time, use [pgBackRest](https://pgbackrest.org) or [WAL-G](https://github.com/wal-g/wal-g), which work from Postgres's write-ahead log.
+pgbackup-r2 takes **logical** backups: a snapshot of each run, not point-in-time recovery. If you need to restore to the minute before an accident, or your database is too big to dump and restore in a reasonable time, use [pgBackRest](https://pgbackrest.org) or [WAL-G](https://github.com/wal-g/wal-g), which work from Postgres's write-ahead log. [How they compare](/compare/pgbackrest-wal-g/).
+
+Running a `pg_dump` script from cron already? Here's [what pgbackup-r2 adds to it](/compare/pg-dump-cron/).
+
+It's Postgres only. MySQL and MariaDB aren't supported. If you'd use it for them, [open an issue](https://github.com/iotabyt/pgbackup-r2/issues/new?template=feature_request.yml&title=MySQL%2FMariaDB+support) and say so: I'm counting.
 
 ## Who uses it
 

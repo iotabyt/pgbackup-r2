@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.0.0 (2026-12-10)
+
+1.0. Nothing about how it works changes: it has backed up a production database every night since 19 November, drills pass, and I'm confident putting a 1.0 on it. From here on, the backup format, the `.env` settings and the commands only change in a breaking way with a 2.0.
+
+- **The homepage says who it isn't for, more plainly.** It links to both comparison pages, and says MySQL and MariaDB aren't supported. If you'd use it for them, open an issue: I'm counting.
+- **The pgBackRest and WAL-G comparison is tighter.** They're the right choice for point-in-time recovery, large databases and self-hosted servers with file access. pgbackup-r2 is for small teams who want logical dumps they've proven restore.
+- **Issue templates ask for what I need to help:** the version, how you run it, your Postgres version and provider, your storage, and the output of `doctor` with hostnames, bucket names and secrets removed.
+- **The security policy** lists supported versions (1.0.x) and what counts as security-relevant: key handling, plaintext reaching disk, and restore failing to protect production.
+- **PyPI lists it as Production/Stable,** not Beta.
+
+### Upgrading from 0.5.0
+
+Nothing to change. Re-run the install line, then `pgb update` in each backup folder. Or `pip install -U pgbackup-r2`.
+
 ## 0.5.0 (2026-12-10)
 
 The docs now say plainly where pgbackup-r2 fits, and where something else fits better.

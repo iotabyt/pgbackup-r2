@@ -5,7 +5,7 @@ sidebar:
 description: "Why the pgbackup-r2 image must match your Postgres major version: pg_dump version mismatches, transaction_timeout errors on restore, and upgrades."
 ---
 
-pgbackup-r2 supports Postgres 16, 17, 18 and 19. The images are tagged by major version: `pg16`, `pg17`, `pg18` and `pg19`, and each release also gets its own, such as `v0.5.0-pg19`. Each one carries `pg_dump`, `pg_restore` and `psql` from that version. **Use the tag that matches your server's major version.** `pgb` picks it from `PG_MAJOR` in `.env`:
+pgbackup-r2 supports Postgres 16, 17, 18 and 19. The images are tagged by major version: `pg16`, `pg17`, `pg18` and `pg19`, and each release also gets its own, such as `v1.0.0-pg19`. Each one carries `pg_dump`, `pg_restore` and `psql` from that version. **Use the tag that matches your server's major version.** `pgb` picks it from `PG_MAJOR` in `.env`:
 
 ```bash
 PG_MAJOR=17      # run SHOW server_version; against your database

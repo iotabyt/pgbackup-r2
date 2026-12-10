@@ -4,21 +4,28 @@
 
 Please report security problems privately, through GitHub's **[private vulnerability reporting](https://github.com/iotabyt/pgbackup-r2/security/advisories/new)** (the repo's **Security** tab → **Report a vulnerability**). Don't open a public issue.
 
-We'll reply within a few working days, keep you posted while we fix it, and credit you in the release notes if you'd like.
+I'll reply within a few days, keep you posted while I fix it, and credit you in the release notes if you'd like.
 
-## In scope
+## Supported versions
 
-- **Anything that could expose data:**
-  - the encryption being skipped or weakened
-  - a plaintext dump reaching disk, the bucket or a log
-  - a private key or password showing up in output, a process list or a container's command line
-- **Anything that could destroy backups it shouldn't:** pruning outside the rules, or touching files it didn't make.
-- **Restores going where they shouldn't**, such as over the live database without the confirmation.
+Only the latest release line gets security fixes. Right now that's **1.0.x**. Fixes ship as a new patch release, so upgrading is the fix: re-run the install line and `pgb update`, or `pip install -U pgbackup-r2`.
+
+| Version | Supported |
+|---|---|
+| 1.0.x | Yes |
+| 0.x | No |
+
+## What counts as security-relevant
+
+- **Key handling:** a private key (`AGE_IDENTITY`, `AGE-SECRET-KEY-1…`), an access key or a database password showing up in output, logs, a process list or a container's command line. Or the encryption being skipped or weakened.
+- **Plaintext reaching disk:** an unencrypted dump landing on disk, in the bucket or in a log, when the docs say it shouldn't.
+- **Restore not protecting production:** `restore` writing over a live database without the typed confirmation, or a drill touching anything other than its throwaway database.
+- **Destroying backups it shouldn't:** pruning outside the retention rules, or deleting files it didn't make.
 - **The `pgb` scripts and the installer** (`scripts/`), and the Docker images on `ghcr.io/iotabyt/pgbackup-r2`.
 
 ## Out of scope
 
-- **Vulnerabilities in dependencies.** Report those upstream: Postgres, age, boto3, the base image. Do tell us if pgbackup-r2 uses one in a way that makes it worse.
+- **Vulnerabilities in dependencies.** Report those upstream: Postgres, age, boto3, the base image. Do tell me if pgbackup-r2 uses one in a way that makes it worse.
 - **Problems that need someone who already has your `.env`,** your private key or full control of your machine.
 - **Your storage provider's own security.**
 

@@ -10,7 +10,7 @@ pgbackup-r2 is opinionated. It does a few things, the same way every time, and s
 
 ## What we believe
 
-**A backup you haven't restored isn't a backup.** An upload that succeeded only proves a file arrived. So every pgbackup-r2 setup includes drills, and `doctor` nags you when the last one is more than 35 days old.
+**A backup you haven't restored isn't a backup.** An upload that succeeded only proves a file arrived. That's the gap in most [`pg_dump` cron scripts](/compare/pg-dump-cron/). So every pgbackup-r2 setup includes drills, and `doctor` nags you when the last one is more than 35 days old.
 
 **The server should never hold the key that opens its own backups.** If the machine that takes the backups can also read them, then whoever breaks into it can too. The server gets the public key only. The private key lives in your password manager and on your laptop.
 

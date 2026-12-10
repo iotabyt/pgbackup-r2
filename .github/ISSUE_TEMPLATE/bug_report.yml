@@ -5,53 +5,78 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. **Never paste secrets:** remove passwords, tokens and keys (anything after `AWS_SECRET_ACCESS_KEY=`, `AGE_IDENTITY=`, or a password in a `postgresql://` URL) before you submit.
-        Security problems go through [private vulnerability reporting](https://github.com/iotabyt/pgbackup-r2/security/advisories/new) instead, please.
-  - type: textarea
-    id: what
-    attributes:
-      label: What happened, and what did you expect?
-      description: The command you ran, what it printed, and what you expected instead.
-      render: text
-    validations:
-      required: true
-  - type: textarea
+        Thanks for taking the time. The more of this you fill in, the fewer questions I'll need to ask before I can fix it.
+
+        **Never paste `AGE_IDENTITY`, `AGE-SECRET-KEY-1…`, access keys or database passwords.** Not here, not anywhere public.
+        Found a security problem? Report it privately through [Report a vulnerability](https://github.com/iotabyt/pgbackup-r2/security/advisories/new), not here.
+  - type: input
     id: version
     attributes:
-      label: "`pgb version` output"
-      render: text
+      label: Version
+      description: The output of `pgb version`, or `pgbackup-r2 --version` if you don't use `pgb`.
+      placeholder: "pgb 1.0.0 / image ghcr.io/iotabyt/pgbackup-r2:pg18: pgbackup-r2 1.0.0"
     validations:
       required: true
-  - type: textarea
-    id: doctor
+  - type: dropdown
+    id: runner
     attributes:
-      label: "`pgb doctor` output (secrets redacted)"
-      description: Run it in the folder with your `.env`. It doesn't print secrets itself, but check before pasting.
-      render: text
+      label: How you run it
+      options:
+        - pgb (Docker)
+        - pip or uv
+        - GitHub Actions
+        - Other
     validations:
       required: true
   - type: input
-    id: pg
+    id: postgres
     attributes:
-      label: Postgres major version of the server
-      placeholder: "17"
+      label: Postgres version
+      description: The server's version, not your laptop's.
+      placeholder: "18.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Postgres provider
+      options:
+        - Self-hosted
+        - Neon
+        - Supabase
+        - Other
     validations:
       required: true
   - type: dropdown
     id: storage
     attributes:
-      label: Storage provider
+      label: Storage
       options:
         - Cloudflare R2
-        - Cloudflare R2 (EU jurisdiction)
         - AWS S3
-        - Backblaze B2
-        - MinIO
         - Other S3-compatible
     validations:
       required: true
-  - type: input
-    id: platform
+  - type: textarea
+    id: what-happened
     attributes:
-      label: Where you run pgb
-      placeholder: "macOS 15, Docker Desktop 4.x / Ubuntu 24.04 / GitHub Actions"
+      label: What happened?
+      description: The command you ran and what it printed.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`pgb doctor` or `pgbackup-r2 doctor` output"
+      description: |
+        Run it in the folder with your `.env`. **Before pasting, remove hostnames, bucket names and anything secret.** Replace them with something like `<host>` and `<bucket>`. Never paste `AGE_IDENTITY`, keys or database passwords.
+      render: text
+    validations:
+      required: true
