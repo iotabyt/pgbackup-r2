@@ -4,17 +4,30 @@
 
 ## 1.0.0 (not released yet)
 
-1.0. Nothing about how it works changes: it has backed up a production database every night since 19 November, drills pass, and I'm confident putting a 1.0 on it. From here on, the backup format, the `.env` settings and the commands only change in a breaking way with a 2.0.
+1.0. It has backed up a production database every night since 19 November, drills pass, and now Supabase is tested too, not just "should work". From here on, the backup format, the `.env` settings and the commands only change in a breaking way with a 2.0.
+
+### Supabase, tested
+
+I ran the whole loop against a Supabase project (Postgres 17.12, through the Session pooler): a backup, a drill, and a restore into a fresh project. Two things needed fixing on the way.
+
+- **`restore` into a fresh database no longer trips over Supabase.** It used to run `pg_restore --clean --if-exists` every time. Into an empty database, that sends `DROP TRIGGER IF EXISTS … ON <table>` for tables that aren't there yet. Stock Postgres skips those with a notice, but Supabase rejects them with an error, so any backup with a trigger failed on its first statement. Now `--clean` is only used when the target already has some of the backup's tables, which is when there's something to clean.
+- **`DRILL_IMAGE` picks the drill's scratch Postgres.** A Supabase backup carries Supabase's extensions (`supabase_vault`, `pg_graphql`…), which a plain `postgres` image doesn't have, so the drill failed on the first one. Set `DRILL_IMAGE=supabase/postgres:<version>` and `pgb drill` restores into Supabase's own image: it connects as `supabase_admin` and waits for Supabase's first-boot setup. Tested: all 69 tables and 569 rows matched. The default stays `postgres:<PG_MAJOR>`.
+- **`verify` counts an extension's tables too,** such as Supabase's `vault.secrets`: the dump has their rows but not the table, which `CREATE EXTENSION` makes. It said 68 tables where the drill checked 69. Now both say 69.
+- **The Supabase guide** says what was tested, has screenshots of the Connect panel and a passing drill, and warns that the panel opens on *Transaction pooler* (port 6543), not the Session pooler you want. Troubleshooting has the drill's extension error.
+
+### Launch polish
 
 - **The homepage says who it isn't for, more plainly.** It links to both comparison pages, and says MySQL and MariaDB aren't supported. If you'd use it for them, open an issue: I'm counting.
 - **The pgBackRest and WAL-G comparison is tighter.** They're the right choice for point-in-time recovery, large databases and self-hosted servers with file access. pgbackup-r2 is for small teams who want logical dumps they've proven restore.
 - **Issue templates ask for what I need to help:** the version, how you run it, your Postgres version and provider, your storage, and the output of `doctor` with hostnames, bucket names and secrets removed.
 - **The security policy** lists supported versions (1.0.x) and what counts as security-relevant: key handling, plaintext reaching disk, and restore failing to protect production.
 - **PyPI lists it as Production/Stable,** not Beta.
+- **The README shows a real drill,** not a made-up example.
+- **The R2 guide has its screenshots,** and its steps match Cloudflare's current dashboard.
 
 ### Upgrading from 0.5.0
 
-Nothing to change. Re-run the install line, then `pgb update` in each backup folder. Or `pip install -U pgbackup-r2`.
+Nothing to change. On Supabase, add `DRILL_IMAGE` to your laptop's `.env` (see the guide). Re-run the install line, then `pgb update` in each backup folder. Or `pip install -U pgbackup-r2`.
 
 ## 0.5.0 (2026-12-10)
 

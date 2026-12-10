@@ -43,6 +43,8 @@ Start with `pgb doctor`. It checks each piece in turn and prints a fix under wha
 
 **`extra table … isn't in the manifest; the scratch database should start empty`.** The drill restored into a database that already had tables. `pgb drill` always starts empty. With your own `DRILL_DATABASE_URL`, drop and recreate that database first.
 
+**`Could not open extension control file ".../supabase_vault.control"`** (or `pg_graphql`, `pgsodium`…) **in a drill.** The backup is from Supabase, and the plain `postgres` image has none of Supabase's extensions. Set `DRILL_IMAGE=supabase/postgres:<version>` to the tag matching your server. See [Supabase drills](/guides/supabase/#drills).
+
 **`the private key doesn't match this backup`.** The backup was encrypted for a different public key. Find the private key that belongs to the `AGE_RECIPIENTS` in use when the backup was taken. That's one reason to keep a [second recipient](/concepts/keys/#lose-the-private-key-lose-the-backups).
 
 **`checksum mismatch`.** The file in the bucket isn't what was uploaded: it's corrupt or altered. Try another backup (`pgb list`), and if several fail, check the bucket.

@@ -592,7 +592,7 @@ def verify(settings: Settings, which: str | None, *, file: str | None) -> int:
         with ui.step("Reading the table of contents", done="Read the table of contents"):
             toc = pg.list_toc(plain)
 
-    tables = toc_tables(toc)
+    tables = toc_tables(toc, with_data_only=True)
     counts = {split_qualified(k): int(v) for k, v in (manifest or {}).get("tables", {}).items()}
     version = dumped_from(toc)
     names = [f"{quote_ident(s)}.{quote_ident(t)}" for s, t in tables]

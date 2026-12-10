@@ -135,6 +135,17 @@ def test_toc_tables():
     assert toc_tables(toc) == [("public", "Readings"), ("public", "schools")]
 
 
+def test_toc_tables_with_data_only():
+    """An extension's config table (Supabase's vault.secrets) has TABLE DATA but no TABLE."""
+    toc = """;
+215; 1259 16390 TABLE public schools postgres
+3345; 0 16390 TABLE DATA public schools postgres
+4120; 0 17210 TABLE DATA vault secrets supabase_admin
+"""
+    assert toc_tables(toc) == [("public", "schools")]
+    assert toc_tables(toc, with_data_only=True) == [("public", "schools"), ("vault", "secrets")]
+
+
 # --- misc -------------------------------------------------------------------------------
 
 

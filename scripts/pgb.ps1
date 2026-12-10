@@ -207,6 +207,8 @@ Usage: pgb drill [STAMP]
 
 Starts postgres:<PG_MAJOR> on a private Docker network, restores the backup, compares
 every table's row count with the manifest, and removes the database afterwards.
+DRILL_IMAGE in .env uses another image instead, such as supabase/postgres:<version>
+for a Supabase backup.
 
 Examples:
   pgb drill                         # the latest backup
@@ -399,38 +401,56 @@ function Invoke-Drill([string[]]$rest) {
     $net = "pgb-drill-$id"; $db = "pgb-drill-$id-db"; $run = "pgb-drill-$id-run"
     # Postgres 18 images keep their data under /var/lib/postgresql, older ones in .../data.
     $vol = if ([int]$pg -ge 18) { '/var/lib/postgresql' } else { '/var/lib/postgresql/data' }
-    $saved = @{ POSTGRES_PASSWORD = $env:POSTGRES_PASSWORD; DRILL_DATABASE_URL = $env:DRILL_DATABASE_URL }
+    # DRILL_IMAGE swaps the scratch Postgres, e.g. supabase/postgres:17.12.0.006 for a Supabase
+    # backup, whose extensions (supabase_vault, pg_graphql...) a plain postgres image lacks.
+    $drillImage = $env:DRILL_IMAGE
+    if (-not $drillImage) { $drillImage = EnvValue 'DRILL_IMAGE' }
+    if (-not $drillImage) { $drillImage = "postgres:$pg" }
+    $user = 'postgres'; $bootDb = 'drill'; $timeout = 60
+    if ($drillImage -like 'supabase/postgres:*') {
+        # Supabase's image: its superuser is supabase_admin, its first boot runs Supabase's own
+        # migrations against the postgres database (so POSTGRES_DB stays as it is), and it keeps
+        # its data in .../data whatever the major version.
+        $user = 'supabase_admin'; $bootDb = 'postgres'; $timeout = 180; $vol = '/var/lib/postgresql/data'
+    }
+    $saved = @{ POSTGRES_PASSWORD = $env:POSTGRES_PASSWORD; POSTGRES_DB = $env:POSTGRES_DB; DRILL_DATABASE_URL = $env:DRILL_DATABASE_URL }
     $rc = 1
     try {
-        [Console]::Error.WriteLine("pgb: starting a throwaway postgres:$pg ($db)")
+        [Console]::Error.WriteLine("pgb: starting a throwaway $drillImage ($db)")
         docker network create $net | Out-Null
         if ($LASTEXITCODE -ne 0) { Fail "couldn't create the Docker network $net" }
         # The password goes in through the environment, not the command line, to stay out of ps.
         $env:POSTGRES_PASSWORD = $pw
+        $env:POSTGRES_DB = $bootDb
         docker run -d --name $db --network $net --tmpfs $vol `
-            -e POSTGRES_PASSWORD -e POSTGRES_DB=drill "postgres:$pg" | Out-Null
-        if ($LASTEXITCODE -ne 0) { Fail "couldn't start postgres:$pg" }
+            -e POSTGRES_PASSWORD -e POSTGRES_DB $drillImage | Out-Null
+        if ($LASTEXITCODE -ne 0) { Fail "couldn't start $drillImage" }
 
         # -h 127.0.0.1: the image's first-boot server only listens on a socket, so this
         # waits for the real one.
         $waited = 0
         while ($true) {
-            Quiet { docker exec $db pg_isready -q -h 127.0.0.1 -U postgres -d drill } | Out-Null
+            Quiet { docker exec $db pg_isready -q -h 127.0.0.1 -U $user -d $bootDb } | Out-Null
             if ($LASTEXITCODE -eq 0) { break }
-            if ($waited -ge 60) {
+            if ($waited -ge $timeout) {
                 Quiet { docker logs --tail 20 $db } | Out-Host
-                Fail "the throwaway Postgres wasn't ready after 60s. Check Docker has memory to spare, then run pgb drill again."
+                Fail "the throwaway Postgres wasn't ready after ${timeout}s. Check Docker has memory to spare, then run pgb drill again."
             }
             Start-Sleep -Seconds 1
             $waited++
         }
+        if ($bootDb -ne 'drill') {
+            Quiet { docker exec -e PGPASSWORD=$pw $db psql -q -h 127.0.0.1 -U $user -d $bootDb -c 'CREATE DATABASE drill' } | Out-Null
+            if ($LASTEXITCODE -ne 0) { Fail "couldn't create the drill database in $drillImage" }
+        }
 
-        $env:DRILL_DATABASE_URL = "postgresql://postgres:$pw@${db}:5432/drill"
+        $env:DRILL_DATABASE_URL = "postgresql://${user}:$pw@${db}:5432/drill"
         docker run --rm --name $run @tty @common --network $net -e DRILL_DATABASE_URL $image drill @rest
         $rc = $LASTEXITCODE
     } finally {
         foreach ($k in $saved.Keys) { Set-Item "env:$k" -Value $saved[$k] -ErrorAction SilentlyContinue }
         if ($null -eq $saved.POSTGRES_PASSWORD) { Remove-Item env:POSTGRES_PASSWORD -ErrorAction SilentlyContinue }
+        if ($null -eq $saved.POSTGRES_DB) { Remove-Item env:POSTGRES_DB -ErrorAction SilentlyContinue }
         if ($null -eq $saved.DRILL_DATABASE_URL) { Remove-Item env:DRILL_DATABASE_URL -ErrorAction SilentlyContinue }
         Quiet { docker rm -fv $run $db } | Out-Null
         Quiet { docker network rm $net } | Out-Null

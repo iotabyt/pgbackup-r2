@@ -222,6 +222,8 @@ Usage: pgb drill [STAMP]
 
 Starts postgres:<PG_MAJOR> on a private Docker network, restores the backup, compares
 every table's row count with the manifest, and removes the database afterwards.
+DRILL_IMAGE in .env uses another image instead, such as supabase/postgres:<version>
+for a Supabase backup.
 
 Examples:
   pgb drill                         # the latest backup
@@ -409,7 +411,7 @@ EOF
 }
 
 cmd_drill() {
-  local id net db run pw rc vol
+  local id net db run pw rc vol drill_image user boot_db timeout
   # The cheap checks first (a private key, the bucket, the backup), so a missing key or an
   # empty bucket fails here, before any network or Postgres exists. An image older than
   # $NEEDS_PREFLIGHT has no preflight: then the drill goes ahead the old way.
@@ -434,26 +436,43 @@ cmd_drill() {
   trap 'exit 130' INT
   trap 'exit 143' TERM
 
-  echo "pgb: starting a throwaway postgres:$pg ($db)" >&2
+  # DRILL_IMAGE swaps the scratch Postgres, e.g. supabase/postgres:17.12.0.006 for a Supabase
+  # backup, whose extensions (supabase_vault, pg_graphql...) a plain postgres image lacks.
+  drill_image=${DRILL_IMAGE:-$(env_value DRILL_IMAGE)}
+  drill_image=${drill_image:-postgres:$pg}
+  user=postgres boot_db=drill timeout=60
+  if [[ $drill_image == supabase/postgres:* ]]; then
+    # Supabase's image: its superuser is supabase_admin, its first boot runs Supabase's own
+    # migrations against the postgres database (so POSTGRES_DB stays as it is), and it keeps
+    # its data in .../data whatever the major version.
+    user=supabase_admin boot_db=postgres timeout=180 vol=/var/lib/postgresql/data
+  fi
+
+  echo "pgb: starting a throwaway $drill_image ($db)" >&2
   docker network create "$net" >/dev/null
   # The password goes in through the environment, not the command line, to stay out of ps.
-  POSTGRES_PASSWORD=$pw docker run -d --name "$db" --network "$net" --tmpfs "$vol" \
-    -e POSTGRES_PASSWORD -e POSTGRES_DB=drill "postgres:$pg" >/dev/null
+  POSTGRES_PASSWORD=$pw POSTGRES_DB=$boot_db docker run -d --name "$db" --network "$net" \
+    --tmpfs "$vol" -e POSTGRES_PASSWORD -e POSTGRES_DB "$drill_image" >/dev/null
 
   local waited=0
   # -h 127.0.0.1: the image's first-boot server only listens on a socket, so this
   # waits for the real one.
-  until docker exec "$db" pg_isready -q -h 127.0.0.1 -U postgres -d drill 2>/dev/null; do
-    if ((waited >= 60)); then
+  until docker exec "$db" pg_isready -q -h 127.0.0.1 -U "$user" -d "$boot_db" 2>/dev/null; do
+    if ((waited >= timeout)); then
       docker logs --tail 20 "$db" >&2 || true
-      die "the throwaway Postgres wasn't ready after 60s. Check Docker has memory to spare, then run pgb drill again."
+      die "the throwaway Postgres wasn't ready after ${timeout}s. Check Docker has memory to spare, then run pgb drill again."
     fi
     sleep 1
     waited=$((waited + 1))
   done
+  if [[ $boot_db != drill ]]; then
+    docker exec -e PGPASSWORD="$pw" "$db" \
+      psql -q -h 127.0.0.1 -U "$user" -d "$boot_db" -c "CREATE DATABASE drill" >/dev/null ||
+      die "couldn't create the drill database in $drill_image"
+  fi
 
   rc=0
-  DRILL_DATABASE_URL="postgresql://postgres:$pw@$db:5432/drill" \
+  DRILL_DATABASE_URL="postgresql://$user:$pw@$db:5432/drill" \
     docker run --rm --name "$run" ${tty[@]+"${tty[@]}"} ${common[@]+"${common[@]}"} --network "$net" \
     -e DRILL_DATABASE_URL "$image" drill "$@" || rc=$?
   exit "$rc"

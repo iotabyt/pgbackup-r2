@@ -9,12 +9,9 @@ Encrypted Postgres backups to Cloudflare R2 or any S3, with restore drills that 
 
 Built and used in production by [Iotabyt](https://www.iotabyt.com).
 
-**[Read the pgbackup-r2 documentation](https://pgbackup-r2.iotabyt.com)**: the quick start, guides for Cloudflare R2, Neon, Docker Compose and Kamal, the full reference, and troubleshooting.
+**[Read the pgbackup-r2 documentation](https://pgbackup-r2.iotabyt.com)**: the quick start, guides for Cloudflare R2, Neon, Supabase, Docker Compose and Kamal, the full reference, and troubleshooting.
 
-```
-PASS  shop/2026-11-18T020000Z.dump.age  (48.2 MB, restored in 21.4s)
-  37 tables and 1,284,903 rows match the manifest
-```
+<img src="https://raw.githubusercontent.com/iotabyt/pgbackup-r2/main/.github/assets/drill-pass.png" width="560" alt="pgb drill: the backup is downloaded, its checksum checked, decrypted and restored into a throwaway Postgres 18, then PASS: 28 tables and 304 rows match the manifest">
 
 `pg_dump` goes straight into [age](https://age-encryption.org), and the result goes to your bucket with a checksum and an encrypted row-count manifest. A drill restores a backup into a throwaway Postgres and checks every table against that manifest. All you need is Docker.
 

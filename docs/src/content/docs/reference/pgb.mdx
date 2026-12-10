@@ -65,8 +65,8 @@ A full drill with no compose file:
 
 1. Runs the image's `drill --preflight`: a private key is set, the bucket answers, the backup exists. If not, it stops with that message and starts nothing.
 2. Creates a private Docker network.
-3. Starts `postgres:<PG_MAJOR>` there, with a random password and in-memory storage.
-4. Waits for it (up to 60 seconds).
+3. Starts `postgres:<PG_MAJOR>` there, or `DRILL_IMAGE` if it's set, with a random password and in-memory storage.
+4. Waits for it: up to 60 seconds, or 3 minutes for `supabase/postgres`, whose first start runs Supabase's own setup.
 5. Runs the image's `drill` against it.
 6. Removes the database and the network afterwards, even after a failure or Ctrl+C.
 

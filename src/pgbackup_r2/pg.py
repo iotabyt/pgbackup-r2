@@ -15,6 +15,7 @@ from collections.abc import Sequence
 
 from . import hints
 from .agecrypt import recipient_args
+from .checks import toc_tables
 from .errors import CommandError
 from .pgurl import child_env, parse_url
 from .util import run, stderr_tail
@@ -140,14 +141,37 @@ def dump_encrypted(url: str, recipients: Sequence[str], out_path: str) -> None:
             raise CommandError(f"age failed while encrypting (exit {age_rc}): {err(age_err)}")
 
 
+def _sql_literal(s: str) -> str:
+    return "'" + s.replace("'", "''") + "'"
+
+
+def any_table_exists(url: str, tables: Sequence[tuple[str, str]]) -> bool:
+    """True if at least one of these (schema, table) pairs already exists in the database."""
+    if not tables:
+        return False
+    rows = ", ".join(f"({_sql_literal(s)}, {_sql_literal(t)})" for s, t in tables)
+    sql = (
+        f"SELECT count(*) FROM (VALUES {rows}) AS v(s, t) "
+        "WHERE to_regclass(format('%I.%I', v.s, v.t)) IS NOT NULL"
+    )
+    return int(psql(url, sql) or 0) > 0
+
+
 def restore(url: str, dump_path: str) -> None:
+    """Restore a plain dump into `url`.
+
+    --clean only when the target already has some of the dump's tables. Into a fresh
+    database there is nothing to clean, and skipping it avoids DROP ... IF EXISTS
+    statements that some servers reject when the table is missing: Supabase errors on
+    `DROP TRIGGER IF EXISTS t ON missing_table`, where stock Postgres only notices.
+    """
     dbname = parse_url(url).dbname
+    clean = any_table_exists(url, toc_tables(list_toc(dump_path)))
     args = [
         "pg_restore",
         "--no-owner",
         "--no-acl",
-        "--clean",
-        "--if-exists",
+        *(["--clean", "--if-exists"] if clean else []),
         "--exit-on-error",
         "-d",
         dbname,  # just the name; host, user and password come from the environment

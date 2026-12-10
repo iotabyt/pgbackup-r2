@@ -1,6 +1,6 @@
 ---
 title: Back up Supabase Postgres to Cloudflare R2
-description: Back up a Supabase Postgres database to Cloudflare R2 with GitHub Actions, pg_dump and age, through the Session pooler. Not tested on Supabase yet.
+description: Back up a Supabase Postgres database to Cloudflare R2 with pg_dump and age, through the Session pooler. Tested with backups, drills in Supabase's own Postgres image, and a restore into a new project.
 sidebar:
   label: Supabase
 next:
@@ -9,45 +9,100 @@ next:
 ---
 
 import { Steps, Aside } from "@astrojs/starlight/components";
+import Figure from "../../../components/Figure.astro";
 
-<Aside type="caution" title="Not tested on Supabase yet">
-pgbackup-r2 runs in production on [Neon](/guides/neon/), but nobody has run it against a Supabase project yet. Everything below follows from how Supabase connections work, so it should get you going. If you try it, [open an issue](https://github.com/iotabyt/pgbackup-r2/issues) with what happened, good or bad, and this page will catch up.
+The setup is the same as for any managed database: a scheduled GitHub Actions workflow takes the backups, and your laptop runs the drills. Two things are different on Supabase: the connection string, and the image your drills restore into.
+
+<Aside type="tip" title="Tested on Supabase">
+On a Supabase project (Postgres 17.12, free plan, through the Session pooler), with pgbackup-r2 1.0:
+
+- `backup` dumped all 69 tables, Supabase's own schemas included.
+- `drill`, with `DRILL_IMAGE` set, restored it and matched all 69 tables and 569 rows.
+- `restore` loaded a backup from another Postgres into a brand-new project, and every table's row count matched the source.
 </Aside>
-
-The setup is the same as for any managed database: a scheduled GitHub Actions workflow takes the backups, and your laptop runs the drills. What's different is the connection string.
 
 ## The connection string
 
-In your Supabase project, open **Connect**. Use one of these two:
+In your Supabase project, click **Connect**, then **Direct** (Connection string). Under **Connection Method**, pick **Session pooler**. The panel opens on *Transaction pooler*, so check you've switched.
 
-- **Direct connection** (`db.<project-ref>.supabase.co`). It's IPv6, unless your project has the IPv4 add-on. GitHub's hosted runners have no IPv6, so from Actions you need the add-on.
-- **Session pooler** (port 5432). It works over IPv4, and gives `pg_dump` a full session. Without the add-on, it's the one to pick for GitHub Actions.
+<Figure file="supabase-1-connect.png" alt="Supabase's Connect panel with Session pooler selected, the project ref and region replaced with placeholders" />
 
-The **Transaction pooler** (port 6543) isn't recommended for `pg_dump`, which expects a full session.
+- **Session pooler** (port **5432**): works over IPv4 and gives `pg_dump` a full session. Use this one, from GitHub Actions and from your laptop.
+- **Transaction pooler** (port 6543): not for `pg_dump`, which expects a full session.
+- **Direct connection** (`db.<project-ref>.supabase.co`): IPv6 only, unless your project has the IPv4 add-on. GitHub's hosted runners have no IPv6.
 
-Add `?sslmode=require` to the end if it isn't there already. Then check the major version with `SHOW server_version;` and set `PG_MAJOR` to match.
+The string looks like `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`. Add `?sslmode=require` to the end. If the password has special characters, percent-encode them.
+
+Then check the major version with `SHOW server_version;` and set `PG_MAJOR` to match (`17` at the time of writing).
 
 ## Set it up
 
 <Steps>
 
-1. **On your laptop:** `pgb init`, `pgb keygen`, then fill in `.env` with the Session pooler string as `DATABASE_URL`, the R2 settings and `AGE_RECIPIENTS`. Uncomment `AGE_IDENTITY` here, on the laptop only.
+1. **On your laptop:** `pgb init`, `pgb keygen`, then fill in `.env`: the Session pooler string as `DATABASE_URL`, `PG_MAJOR`, the R2 settings and `AGE_RECIPIENTS`. Uncomment `AGE_IDENTITY` here, on the laptop only.
 
-2. **Check it and try a round trip by hand:**
+2. **Point drills at Supabase's Postgres image** (see [Drills](#drills) for why), with the tag matching your server's version:
+
+   ```bash
+   DRILL_IMAGE=supabase/postgres:17.12.0.006
+   ```
+
+3. **Check it, and try a round trip by hand:**
 
    ```bash
    pgb doctor
    pgb backup && pgb drill
    ```
 
-3. **In a private GitHub repo,** set up [the nightly workflow](/guides/managed-databases/#the-workflow) with the Session pooler string in the `DATABASE_URL` secret, and the image tag that matches your `PG_MAJOR`.
+   Through the pooler, a backup takes about a minute even for a small database. Most of that is round trips, not data.
+
+4. **In a private GitHub repo,** set up [the nightly workflow](/guides/managed-databases/#the-workflow) with the Session pooler string in the `DATABASE_URL` secret, and the image tag that matches your `PG_MAJOR` (`pg17`).
 
 </Steps>
 
-## What to watch for
+## Drills
 
-- **The drill restores into a plain `postgres` image, not into Supabase.** Supabase databases usually come with Supabase's own extensions and schemas, and a plain Postgres doesn't have all of them. If `pgb drill` fails on an extension that isn't available, that's this, not a broken backup. Please report it, with the error, so drills can learn to handle it.
-- **Roles and ownership aren't in the dump** (`--no-owner --no-acl`), as with any pgbackup-r2 backup. Restoring into a new Supabase project means recreating roles and grants there.
+A backup of a Supabase database includes Supabase's own schemas (`auth`, `storage`, `realtime`, `vault`…) and the extensions they need, such as `supabase_vault` and `pg_graphql`. A plain `postgres` image doesn't have those extensions, so a drill into it fails on the first one:
+
+```text
+Could not open extension control file ".../supabase_vault.control": No such file or directory
+```
+
+Supabase publishes the Postgres image it runs as [`supabase/postgres`](https://hub.docker.com/r/supabase/postgres/tags), with every extension included. Set `DRILL_IMAGE` to the tag that matches your server, and `pgb drill` restores into that instead:
+
+- **The tag:** `SHOW server_version;` gives, say, `17.12`. Pick the newest `supabase/postgres` tag starting with `17.12.`, without a suffix (not `-orioledb` or `-multigres`).
+- **First run:** the image is about 330 MB to download, and its first start runs Supabase's own setup, so `pgb` waits up to three minutes for it.
+- **What it checks:** every table, in every schema, against the manifest.
+
+<Figure file="supabase-2-drill.png" alt="pgb drill output: a Supabase backup restored into supabase/postgres:17.12.0.006, PASS, 69 tables and 569 rows match the manifest" />
+
+**In GitHub Actions,** use the same image as the [monthly drill](/guides/monthly-drills/)'s service container. Its superuser is `supabase_admin`, and the drill needs an empty database of its own:
+
+```yaml
+    services:
+      scratch:
+        image: supabase/postgres:17.12.0.006
+        env:
+          POSTGRES_PASSWORD: scratch
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U supabase_admin -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 36
+
+    steps:
+      - name: Create the drill database
+        run: PGPASSWORD=scratch psql -h localhost -U supabase_admin -d postgres -c "CREATE DATABASE drill"
+      # ...then the drill step, with
+      # DRILL_DATABASE_URL: postgresql://supabase_admin:scratch@localhost:5432/drill
+```
+
+## Restoring into a new Supabase project
+
+`pgb restore` loads a backup into the database in `RESTORE_DATABASE_URL`. To move data into a fresh Supabase project, use that project's Session pooler string there.
+
+- **Data from another Postgres** (a VPS, Neon): tested, it works. The restore goes into `public` (or wherever your tables were) next to Supabase's own schemas. Through the pooler it's slow: about a minute for a small database.
+- **A backup of a Supabase project, into another Supabase project:** the new project already has its own `auth`, `storage` and `vault`. Restoring all of it on top means replacing Supabase's internals, which isn't what you want. For a migration like that, follow [Supabase's own guide](https://supabase.com/docs/guides/platform/migrating-within-supabase). Use pgbackup-r2's drills to prove the backup is good first.
+- **Roles and ownership aren't in the dump** (`--no-owner --no-acl`), as with any pgbackup-r2 backup. Recreate your own roles and grants in the new project. Supabase's built-in roles (`anon`, `authenticated`, `service_role`) are already there.
 
 ## Next
 

@@ -50,6 +50,7 @@ KNOWN_SETTINGS: tuple[str, ...] = (
     "RESTORE_DATABASE_URL",
     "DRILL_DATABASE_URL",
     "DRILL_TOLERANCE",
+    "DRILL_IMAGE",  # read by pgb: the scratch Postgres image for drills
     "PGB_NETWORK",
     "PGB_IMAGE",
     "NO_COLOR",

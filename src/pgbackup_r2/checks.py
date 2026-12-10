@@ -96,20 +96,30 @@ def split_qualified(key: str) -> tuple[str, str]:
     return parts[0], parts[1]
 
 
-def toc_tables(toc: str) -> list[tuple[str, str]]:
-    """(schema, table) for every TABLE entry in pg_restore --list output."""
-    tables = []
+def toc_tables(toc: str, *, with_data_only: bool = False) -> list[tuple[str, str]]:
+    """(schema, table) for every TABLE entry in pg_restore --list output.
+
+    with_data_only also counts tables that appear only as TABLE DATA: an extension's
+    configuration tables, such as Supabase's vault.secrets, which CREATE EXTENSION makes,
+    so the dump carries their rows but not the table itself.
+    """
+    tables = set()
     for line in toc.splitlines():
         m = _TOC_LINE.match(line.strip())
         if not m:
             continue
         rest = m.group(1)
-        if not rest.startswith("TABLE ") or rest.startswith("TABLE DATA "):
+        if rest.startswith("TABLE DATA "):
+            if not with_data_only:
+                continue
+            body = rest[len("TABLE DATA ") :]
+        elif rest.startswith("TABLE "):
+            body = rest[len("TABLE ") :]
+        else:
             continue
-        body = rest[len("TABLE ") :]
         schema, _, remainder = body.partition(" ")
         name = remainder.rsplit(" ", 1)[0] if " " in remainder else remainder
-        tables.append((schema, name))
+        tables.add((schema, name))
     return sorted(tables)
 
 
