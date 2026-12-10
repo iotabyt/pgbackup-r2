@@ -83,9 +83,9 @@ You need Docker, and nothing else. `pgb` is a small script around `docker run`. 
    ✓ .env found in /home/ama/acme-backups
    ✓ pgb and the image are both 1.0.0
    ✓ Settings: everything a backup needs is set (storage: https://<account-id>.r2.cloudflarestorage.com)
-   ✓ Database: connected to db/acme, PostgreSQL 17.2
-   ✓ Bucket: listed s3://acme-db-backups/acme/: 0 backups
-   ✓ Bucket: s3://acme-db-backups/acme/ is writable (wrote and deleted a test file)
+   ✓ Database: connected to host/acme, PostgreSQL 17.2
+   ✓ Bucket: listed s3://acme-db-backups/: 0 backups
+   ✓ Bucket: s3://acme-db-backups/ is writable (wrote and deleted a test file)
    ✓ Keys: AGE_IDENTITY opens what is encrypted to AGE_RECIPIENTS
    ⚠ This bucket has never been drilled.
        Run `pgb drill`.
@@ -110,7 +110,7 @@ You need Docker, and nothing else. `pgb` is a small script around `docker run`. 
    - **`drill`** restores the backup into a throwaway Postgres and compares every table's row count with the manifest. It removes the database afterwards, whatever happens.
 
    ```text
-   PASS  acme/2026-11-18T020000Z.dump.age  (48.2 MB, restored in 21.4s)
+   PASS  2026-11-18T020000Z.dump.age  (48.2 MB, restored in 21.4s)
      37 tables and 1,284,903 rows match the manifest
    ```
 

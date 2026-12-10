@@ -49,12 +49,12 @@ docker compose down -v            # throw the scratch database away
 `pgb drill`:
 
 1. checks the cheap things first: a private key, the bucket, and that the backup exists. If any is missing, it stops here, with nothing started
-1. starts a throwaway `postgres:<PG_MAJOR>` (or `DRILL_IMAGE`, for [Supabase](/guides/supabase/#drills)) on a private Docker network, with a random password, stored in memory only
-2. waits for it to be ready (up to 60 seconds)
-3. downloads the backup, checks its checksum, decrypts it and restores it
-4. compares every table's row count with the manifest
-5. records the result in `<prefix>/.drills/`
-6. removes the database and the network, even if the drill fails or you press Ctrl+C
+2. starts a throwaway `postgres:<PG_MAJOR>` (or `DRILL_IMAGE`, for [Supabase](/guides/supabase/#drills)) on a private Docker network, with a random password, stored in memory only
+3. waits for it to be ready (up to 60 seconds, or 3 minutes for `supabase/postgres`)
+4. downloads the backup, checks its checksum, decrypts it and restores it
+5. compares every table's row count with the manifest
+6. records the result in `<prefix>/.drills/`
+7. removes the database and the network, even if the drill fails or you press Ctrl+C
 
 Its exit code is the drill's: 0 for PASS, 1 for FAIL.
 

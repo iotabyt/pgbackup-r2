@@ -8,8 +8,8 @@ sidebar:
 Most Postgres backups start as a few lines in cron, something like this:
 
 ```bash
-pg_dump "$DATABASE_URL" | gzip > /tmp/db.sql.gz
-aws s3 cp /tmp/db.sql.gz "s3://backups/db-$(date +%F).sql.gz"
+pg_dump "$DATABASE_URL" | gzip > "/backups/db-$(date +%F).sql.gz"
+aws s3 cp "/backups/db-$(date +%F).sql.gz" s3://backups/
 find /backups -mtime +30 -delete
 ```
 
@@ -17,7 +17,7 @@ That's a fine start. It gets a file into a bucket. The trouble is everything it 
 
 ## Encryption, without a plain copy on disk
 
-The script above writes the whole database, in plain text, to `/tmp` before uploading it. Anyone who can read that disk, or the bucket, can read your data.
+The script above writes the whole database, unencrypted, to `/backups` before uploading it, and keeps a month of those copies there. Anyone who can read that disk, or the bucket, can read your data.
 
 pgbackup-r2 pipes `pg_dump` straight into [age](https://age-encryption.org). The only file that ever touches disk is the encrypted one. The server only holds the **public** key, so even a stolen server can't open its own backups. See [Keys and security](/concepts/keys/).
 

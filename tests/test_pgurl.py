@@ -78,9 +78,9 @@ def test_redact():
     "url, shown",
     [
         (
-            "postgresql://labpadi_owner:s3cret@ep-withered-cell-batk9adw.c-8.eu-central-1.aws.neon.tech"
+            "postgresql://labpadi_owner:s3cret@ep-example-123456.c-8.eu-central-1.aws.neon.tech"
             "/labpadi?sslmode=require&channel_binding=require",
-            "ep-withered-cell-batk9adw.c-8.eu-central-1.aws.neon.tech/labpadi",
+            "ep-example-123456.c-8.eu-central-1.aws.neon.tech/labpadi",
         ),
         ("postgres://app:pw@db:5432/shop", "db/shop"),
         ("postgres://app:pw@db:6543/shop?sslmode=disable", "db:6543/shop"),

@@ -28,7 +28,7 @@ name: nightly backup
 
 on:
   schedule:
-    - cron: "17 2 * * *" # 02:17 UTC. GitHub may start scheduled runs some minutes late.
+    - cron: "17 2 * * *" # 02:17 UTC. Best effort: GitHub can start runs hours late, or skip one.
   workflow_dispatch:
 
 permissions: {}

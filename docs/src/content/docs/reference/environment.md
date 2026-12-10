@@ -13,7 +13,6 @@ Settings come from environment variables, usually a `.env` file that Docker read
 | `PG_MAJOR` | `16` | Your server's major version. `pgb` uses it for the image tag (`pg17`) and the drill's Postgres. `doctor` checks it against the server. |
 | `RESTORE_DATABASE_URL` | | Where `restore` restores to. `--target` overrides it. Prefer this to `--target`, which shows the password in `ps`. |
 | `DRILL_DATABASE_URL` | | A scratch database for `drill`. Everything in it can be overwritten. `pgb drill` sets this for you. |
-| `DRILL_IMAGE` | `postgres:<PG_MAJOR>` | `pgb drill` only: the image for the throwaway database. For a Supabase backup, use `supabase/postgres:<version>`, which has Supabase's extensions. See [Supabase](/guides/supabase/#drills). |
 | `DRILL_TOLERANCE` | `0.01` | The allowed row-count drift per table: `max(1, expected × tolerance)`. Empty tables must match exactly. |
 
 ## Storage
@@ -51,6 +50,7 @@ Settings come from environment variables, usually a `.env` file that Docker read
 | Variable | Where | Notes |
 |---|---|---|
 | `PGB_NETWORK` | `.env` or shell | A Docker network to join, e.g. a Compose project's `myapp_default`. |
+| `DRILL_IMAGE` | `.env` or shell | The image for `pgb drill`'s throwaway database. Default `postgres:<PG_MAJOR>`. For a Supabase backup, use `supabase/postgres:<version>`, which has Supabase's extensions. See [Supabase](/guides/supabase/#drills). |
 
 pgb also passes two variables of its own to the container. Don't set them yourself:
 

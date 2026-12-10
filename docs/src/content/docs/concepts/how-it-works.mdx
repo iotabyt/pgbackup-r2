@@ -30,7 +30,7 @@ The stamp is the UTC time the backup started, as `2026-11-18T020000Z`, so names 
 1. **Pick a backup:** the newest, or the one you name.
 2. **Download it and check the `sha256`.** A mismatch means the file is corrupt or altered, and the drill stops there.
 3. **Decrypt it** with the private key, and check that what comes out is a `pg_dump` archive (it starts with `PGDMP`).
-4. **Restore it** into a scratch database with `pg_restore --clean --if-exists --exit-on-error`.
+4. **Restore it** into a scratch database with `pg_restore --exit-on-error`. (`restore` adds `--clean --if-exists` when its target already has some of the backup's tables. A fresh database has nothing to clean.)
 5. **Count every table's rows again,** and compare them with the manifest. These all count as problems:
    - a missing table
    - an extra table

@@ -30,4 +30,4 @@ pgbackup-r2 is opinionated. It does a few things, the same way every time, and s
 - **An agent or daemon on your database server.** pgbackup-r2 connects like any other client. The optional scheduler (`pgb nightly`, or the container's default command) is the only thing that stays running, and it can run anywhere that reaches the database.
 - **An unencrypted mode, ever.** No flag, no setting, no exception. If `AGE_RECIPIENTS` is missing, the backup doesn't run.
 - **Databases other than Postgres.** Doing one database well beats doing five adequately. For MySQL or SQLite, use a tool built for it.
-- **Automatic restores.** Restoring over production should be a decision a person makes, with the database name typed out. pgbackup-r2 restores into a new database by default, and drills into a throwaway one.
+- **Automatic restores.** Restoring over production should be a decision a person makes, with the database name typed out. pgbackup-r2 restores into the database you name in `RESTORE_DATABASE_URL`, refuses the live one unless you pass `--to-production` and type its name, and drills into a throwaway one.

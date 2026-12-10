@@ -50,7 +50,25 @@ jobs:
 - **Set the image tag to your Postgres major version** (`pg16`, `pg17`, `pg18` or `pg19`). Run `SHOW server_version;` to check. See [Postgres versions](/concepts/postgres-versions/).
 - **Only the public key goes in the secrets.** The workflow can write backups but never read them. The private key stays in your password manager and on your laptop.
 - **`-e NAME` with no value** passes the variable through from the step's environment, so secrets never appear on a command line.
-- **Set a heartbeat.** Scheduled runs can start some minutes late, or fail, and a heartbeat (`HEARTBEAT_URL`) notices when backups stop. (GitHub also disables scheduled workflows after 60 days without activity, but only in **public** repos. A private repo, which is what you want here, isn't affected.)
+- **Set a heartbeat.** GitHub's schedule is best effort: runs can start hours late, and some never start at all. A heartbeat (`HEARTBEAT_URL`) notices when backups stop. (GitHub also disables scheduled workflows after 60 days without activity, but only in **public** repos. A private repo, which is what you want here, isn't affected.)
+
+## A dependable start time
+
+GitHub's `schedule` trigger is best effort. In production, pgbackup-r2's own nightly runs have started up to 22 hours late, and one night didn't run at all. Nothing failed, so nothing emailed. Only the heartbeat would have noticed.
+
+For backups that run when you say, start the workflow from an outside scheduler such as [cron-job.org](https://cron-job.org). The example workflow already accepts `workflow_dispatch`, so the scheduler only has to call GitHub's API at your chosen time:
+
+```bash
+curl -fsS -X POST \
+  -H "Authorization: Bearer <token>" \
+  -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/<owner>/<repo>/actions/workflows/nightly-backup.yml/dispatches \
+  -d '{"ref":"main"}'
+```
+
+- **The token:** a fine-grained personal access token limited to that one repo, with **Actions: Read and write** and nothing else. It can start workflows, but it can't read your secrets.
+- **Keep the `schedule` too,** as a fallback. Two backups on the same night do no harm.
+- **Keep the heartbeat.** An outside scheduler can fail too.
 
 ## The database must accept outside connections
 

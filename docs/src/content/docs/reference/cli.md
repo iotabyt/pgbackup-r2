@@ -37,7 +37,7 @@ Through `pgb`, usage and examples say `pgb`. Run directly, they say `pgbackup-r2
 
 ## Output
 
-A database is shown as `host/dbname`, with `:port` if it isn't 5432: `ep-withered-cell-batk9adw.c-8.eu-central-1.aws.neon.tech/labpadi`. The user, password and query string (`sslmode`, `channel_binding`) never appear. `restore` names its target once, in its final `PASS` line.
+A database is shown as `host/dbname`, with `:port` if it isn't 5432: `ep-example-123456.eu-central-1.aws.neon.tech/app`. The user, password and query string (`sslmode`, `channel_binding`) never appear. `restore` names its target once, in its final `PASS` line.
 
 
 Output is **interactive**, with spinners, ✓ steps, tables and a big PASS/FAIL, when stdout is a terminal and `NO_COLOR` isn't set. Otherwise it's **plain**: timestamped log lines on stderr, and results on stdout. `--plain` forces plain output, and `schedule` is always plain. Docker only gives a container a terminal with `-it`, which `pgb` and `docker compose run` add for you.
@@ -85,7 +85,7 @@ Restores a backup into `DRILL_DATABASE_URL` and compares every table's row count
 
 1. Checks the checksum.
 2. Decrypts the backup.
-3. Runs `pg_restore --clean --if-exists` into `RESTORE_DATABASE_URL`, or into `--target`, which takes precedence.
+3. Runs `pg_restore` into `RESTORE_DATABASE_URL`, or into `--target`, which takes precedence. It adds `--clean --if-exists` only when the target already has some of the backup's tables.
 
 It refuses the live database (`DATABASE_URL`) unless `--to-production` is given. Even then, you have to type the database name at a terminal. See [Restoring on a bad day](/guides/restoring/).
 

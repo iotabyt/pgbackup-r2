@@ -109,7 +109,7 @@ def short(url: str) -> str:
     """How a database is shown in output: host/dbname, with :port unless it's 5432.
 
     Never the user, the password or the query string (sslmode, channel_binding, ...):
-    ep-withered-cell-batk9adw.c-8.eu-central-1.aws.neon.tech/labpadi
+    ep-example-123456.c-8.eu-central-1.aws.neon.tech/labpadi
     """
     try:
         parts = urlsplit(url.strip())

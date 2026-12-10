@@ -21,9 +21,15 @@ Something went wrong, and you need yesterday's data. Take a breath: if your dril
    ```
 
    ```text
-   2026-11-16T020000Z  48.1 MB  shop/2026-11-16T020000Z.dump.age
-   2026-11-17T020000Z  48.2 MB  shop/2026-11-17T020000Z.dump.age
-   2026-11-18T020000Z  48.2 MB  shop/2026-11-18T020000Z.dump.age
+   ✓ Listed s3://acme-db-backups/shop/  0.8s
+   3 backups in s3://acme-db-backups/shop/
+
+     stamp                age           size      key
+    ──────────────────────────────────────────────────────────────────────────
+     2026-11-16T020000Z   2 days ago    48.1 MB   shop/2026-11-16T020000Z.dump.age
+     2026-11-17T020000Z   1 day ago     48.2 MB   shop/2026-11-17T020000Z.dump.age
+     2026-11-18T020000Z   8 hours ago   48.2 MB   shop/2026-11-18T020000Z.dump.age
+
    Last drill: PASS, 12 days ago
    ```
 
@@ -58,7 +64,7 @@ Something went wrong, and you need yesterday's data. Take a breath: if your dril
    </TabItem>
    </Tabs>
 
-   It downloads the backup, checks the checksum, decrypts it, and runs `pg_restore --clean --if-exists`.
+   It downloads the backup, checks the checksum, decrypts it, and runs `pg_restore`. Into an empty database that's a plain restore. If the database already has some of the backup's tables, it adds `--clean --if-exists` to replace them.
 
 4. **Look at the restored data.** Check the rows you care about, then switch your app's `DATABASE_URL` over, or copy the rows you need back into the live database.
 

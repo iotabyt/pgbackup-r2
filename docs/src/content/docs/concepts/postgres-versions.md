@@ -45,7 +45,7 @@ pgbackup-r2 recognises both errors and adds a hint, but the fix is always the sa
 
 ## The drill matches too
 
-`pgb drill` starts its throwaway database as `postgres:<PG_MAJOR>`, so the drill restores into the same major version as production. `examples/drill/compose.yml` does the same with its own `PG_MAJOR`.
+`pgb drill` starts its throwaway database as `postgres:<PG_MAJOR>`, so the drill restores into the same major version as production. `DRILL_IMAGE` swaps the image, such as Supabase's own for a [Supabase](/guides/supabase/#drills) backup: give it the same major version too. `examples/drill/compose.yml` does the same with its own `PG_MAJOR`.
 
 ## When you upgrade Postgres
 
@@ -55,6 +55,6 @@ pgbackup-r2 recognises both errors and adds a hint, but the fix is always the sa
 4. Restart the nightly backups: `pgb nightly stop && pgb nightly start`. For a Compose service or Kamal accessory, change the image tag and redeploy.
 5. Take a backup and run a drill.
 
-Backups made before the upgrade come from the old major version, and they restore fine with the new tools into a new server. A dump from a newer major version never restores into an older server.
+Backups made before the upgrade come from the old major version, and they restore fine with the new tools into a new server. A dump from a newer major version isn't guaranteed to restore into an older server. It can work (a small Postgres 18 dump restored cleanly into Supabase's Postgres 17 in testing), but newer dumps can carry settings an older server rejects, like `transaction_timeout` above. Don't plan on it.
 
 This has been tested: a backup taken with Postgres 18's `pg_dump` (the `pg18` image) restores cleanly with `pg_restore` 19 into a Postgres 19 scratch server. Going up a major is the safe direction.

@@ -140,7 +140,7 @@ Polish found while backing up Labpadi for real.
 
 - **`pgb drill` checks before starting Postgres.** It first runs the image's new `drill --preflight`: a private key is set, the bucket answers, the backup exists. A missing key or an empty bucket now fails in a second, with the same message as before and no container or network started.
 - **Shorter database URLs in output.**
-  - A database shows as `host/dbname`, with `:port` if it isn't 5432: `ep-withered-cell-batk9adw.c-8.eu-central-1.aws.neon.tech/labpadi`.
+  - A database shows as `host/dbname`, with `:port` if it isn't 5432: `ep-example-123456.c-8.eu-central-1.aws.neon.tech/labpadi`.
   - The user, password and query string (`sslmode`, `channel_binding`) never appear, in `restore`, `drill`, `doctor`, `backup` or the nightly log.
   - `restore` names its target once, in the final `PASS` line.
 - **`pgb nightly start` and `AGE_IDENTITY`:** the note now reads "note: .env has AGE_IDENTITY. That's fine on your own machine; on a server, leave it out (backups only need AGE_RECIPIENTS)."
