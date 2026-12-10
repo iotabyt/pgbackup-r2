@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.5.0 (2026-12-10)
+
+The docs now say plainly where pgbackup-r2 fits, and where something else fits better.
+
+- **Comparison pages,** under a new Compare section in the docs sidebar:
+  - [vs a pg_dump cron script](https://pgbackup-r2.iotabyt.com/compare/pg-dump-cron/): what the usual few lines of cron miss, such as encryption with no plaintext on disk, checksums, a retention floor and drills.
+  - [vs pgBackRest and WAL-G](https://pgbackup-r2.iotabyt.com/compare/pgbackrest-wal-g/): use those for point-in-time recovery or databases too big to dump. pgbackup-r2 is for small teams who want proven dumps.
+- **Why pgbackup-r2** links to the pgBackRest and WAL-G comparison from its non-goals.
+
+### Upgrading from 0.4.3
+
+Nothing to change. Re-run the install line, then `pgb update` in each backup folder. Or `pip install -U pgbackup-r2`.
+
 ## 0.4.3 (2026-11-25)
 
 Postgres 19 is out, so there's an image for it. And when the server is newer than `pg_dump`, you hear about it in plain words before the backup starts, not as `pg_dump`'s own error in the middle of the night.

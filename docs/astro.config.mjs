@@ -103,6 +103,10 @@ export default defineConfig({
             { slug: "reference/exit-codes" },
           ],
         },
+        {
+          label: "Compare",
+          items: [{ slug: "compare/pg-dump-cron" }, { slug: "compare/pgbackrest-wal-g" }],
+        },
         { slug: "troubleshooting" },
         { slug: "changelog" },
       ],

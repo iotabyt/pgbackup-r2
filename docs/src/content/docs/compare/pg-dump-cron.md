@@ -1,7 +1,6 @@
 ---
 title: "pgbackup-r2 vs a pg_dump cron script"
 description: "A pg_dump cron script gets a file into S3. Here's what it usually misses: encryption with no plaintext on disk, checksums, a retention floor, drills."
-draft: true
 sidebar:
   label: "vs a pg_dump cron script"
 ---

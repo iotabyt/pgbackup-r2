@@ -25,7 +25,7 @@ pgbackup-r2 is opinionated. It does a few things, the same way every time, and s
 
 ## Non-goals
 
-- **Point-in-time recovery.** Restoring to the minute before an accident needs the write-ahead log, which is a different tool. Use [pgBackRest](https://pgbackrest.org) or [WAL-G](https://github.com/wal-g/wal-g).
+- **Point-in-time recovery.** Restoring to the minute before an accident needs the write-ahead log, which is a different tool. Use [pgBackRest](https://pgbackrest.org) or [WAL-G](https://github.com/wal-g/wal-g). See [pgbackup-r2 vs pgBackRest and WAL-G](/compare/pgbackrest-wal-g/).
 - **A web dashboard.** Your bucket, `pgb list`, a heartbeat service and an email from CI already tell you everything. A dashboard would be one more thing to secure and keep running.
 - **An agent or daemon on your database server.** pgbackup-r2 connects like any other client. The optional scheduler (`pgb nightly`, or the container's default command) is the only thing that stays running, and it can run anywhere that reaches the database.
 - **An unencrypted mode, ever.** No flag, no setting, no exception. If `AGE_RECIPIENTS` is missing, the backup doesn't run.

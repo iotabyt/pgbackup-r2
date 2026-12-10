@@ -1,7 +1,6 @@
 ---
 title: "pgbackup-r2 vs pgBackRest and WAL-G"
 description: "pgBackRest and WAL-G are the right choice for point-in-time recovery and big Postgres databases. pgbackup-r2 is for small teams who want proven dumps."
-draft: true
 sidebar:
   label: "vs pgBackRest and WAL-G"
 ---
